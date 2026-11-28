@@ -39,7 +39,15 @@ namespace KnockKnockServer
                 var selectionOptions = services.GetRequiredService<IOptions<JokeSelectionOptions>>().Value;
                 var jokeOptions = services.GetRequiredService<IOptions<JokesOptions>>().Value;
 
-
+                if (selectionOptions.Strategy == "Sequential")
+                {
+                    return new SequentialJokeSelector(jokeOptions.Items);
+                }
+                if (selectionOptions.Strategy == "Random")
+                {
+                    return new RandomJokeSelector(jokeOptions.Items);
+                }
+                throw new InvalidOperationException("Invalid joke selection strategy specified in configuration.");
             });
             
 
@@ -47,45 +55,25 @@ namespace KnockKnockServer
 
 
             ServerOptions serverOptions;
-            JokeSelectionOptions jokeSelectionOptions;
-            JokesOptions jokesOptions;
+            IJokeSelector jokeSelector;
             try
             {
                 serverOptions = host.Services.GetRequiredService<IOptions<ServerOptions>>().Value;
-                jokeSelectionOptions = host.Services.GetRequiredService<IOptions<JokeSelectionOptions>>().Value;
-                jokesOptions = host.Services.GetRequiredService<IOptions<JokesOptions>>().Value;
+                jokeSelector = host.Services.GetRequiredService<IJokeSelector>();
             }
             catch (OptionsValidationException ex)
             {
                 Console.WriteLine(ex.Message);
                 return;
             }
-            finally
+            catch (InvalidOperationException ex)
             {
-
-            }
-
-            
-            var jokes = jokesOptions.Items;
-            var jokeSelectorType = jokeSelectionOptions.Strategy;
-            var maxClients = serverOptions.MaxClients;
-
-            IJokeSelector jokeSelector;
-
-
-            if (jokeSelectorType == "Sequential")
-            {
-                jokeSelector = new SequentialJokeSelector(jokes);
-            }
-            else if (jokeSelectorType == "Random")
-            {
-                jokeSelector = new RandomJokeSelector(jokes);
-            }
-            else
-            {
-                Console.WriteLine("Invalid joke selection strategy specified in configuration.");
+                Console.WriteLine(ex.Message);
                 return;
             }
+
+            var maxClients = serverOptions.MaxClients;
+
 
 
 
