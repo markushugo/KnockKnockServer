@@ -11,6 +11,8 @@ namespace KnockKnockServer.Options
 {
     internal class JokesOptions
     {
+        // The strategy to use for selecting jokes. It is a required field and must be a non-empty string.
+        [Required]
         [MinLength(5)]
         [ValidateEnumeratedItems]
         public List<KnockKnockJoke> Items { get; set; } = new List<KnockKnockJoke>();

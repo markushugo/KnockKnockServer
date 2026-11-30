@@ -9,6 +9,7 @@ namespace KnockKnockServer.Domain
 {
     public class KnockKnockJoke
     {
+        // The setup line of the joke. It is a required field and must be a non-empty string.
         [Required]
         public required string Who { get; set; }
         [Required]
